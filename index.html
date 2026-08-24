@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colombia Travel Hub — Prototipo v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFEAD8;
+    --paper-2:#F8F5EA;
+    --selva:#16302B;
+    --selva-2:#1F4038;
+    --gold:#C98A2C;
+    --gold-dark:#7A5215;
+    --gold-light:#F0D9A8;
+    --caribe:#146B77;
+    --caribe-dark:#0C4750;
+    --caribe-light:#DCEEEF;
+    --ink:#20241F;
+    --ink-soft:#4B5148;
+    --line:#D8D0B8;
+    --danger:#9A3324;
+    --font-display:'Fraunces', serif;
+    --font-body:'Work Sans', sans-serif;
+    --radius:12px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.55;
+  }
+  a{color:var(--caribe-dark); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  button{font-family:var(--font-body); cursor:pointer;}
+  .skip{position:absolute; left:-999px;}
+  .skip:focus{left:8px; top:8px; background:var(--gold); color:#20180a; padding:8px 12px; border-radius:6px; z-index:999;}
+  :focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+
+  /* ---------- header ---------- */
+  header.site{
+    background:var(--selva);
+    color:#EFEAD8;
+    padding:14px 24px;
+    position:sticky; top:0; z-index:60;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .header-inner{
+    max-width:1160px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:16px;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    width:34px; height:34px; border-radius:50%;
+    background:linear-gradient(135deg, var(--gold) 0 34%, var(--caribe) 34% 67%, var(--selva-2) 67% 100%);
+    border:2px solid #EFEAD8;
+    flex:none;
+  }
+  .brand-name{font-family:var(--font-display); font-size:19px; font-weight:600; letter-spacing:0.2px;}
+  .brand-sub{font-size:11px; color:#B9C9C2; letter-spacing:0.4px; text-transform:uppercase;}
+
+  nav.primary{display:flex; gap:2px;}
+  nav.primary button.nav-item{
+    background:transparent; border:none; color:#DCE7E2;
+    font-size:14px; font-weight:500;
+    padding:8px 12px; border-radius:6px;
+    position:relative;
+  }
+  nav.primary button.nav-item:hover{background:rgba(255,255,255,0.1); color:#fff;}
+  nav.primary button.nav-item[aria-current="true"]{background:var(--gold); color:#2A1B04;}
+
+  .header-right{display:flex; align-items:center; gap:14px;}
+  .trip-pill{
+    display:flex; align-items:center; gap:6px;
+    background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.25);
+    color:#EFEAD8; font-size:13px; font-weight:600; padding:7px 12px; border-radius:20px;
+    border-style:solid;
+  }
+  .trip-pill .count{
+    background:var(--gold); color:#2A1B04; border-radius:50%;
+    width:18px; height:18px; font-size:11px; display:flex; align-items:center; justify-content:center;
+  }
+  .lang-toggle{
+    display:flex; border:1px solid rgba(255,255,255,0.35); border-radius:20px; overflow:hidden;
+    font-size:12px; font-weight:600;
+  }
+  .lang-toggle button{background:transparent; border:none; color:#DCE7E2; padding:6px 12px;}
+  .lang-toggle button[aria-pressed="true"]{background:#EFEAD8; color:var(--selva);}
+
+  .menu-toggle{display:none; background:transparent; border:1px solid rgba(255,255,255,0.35); color:#EFEAD8; border-radius:6px; padding:6px 10px; font-size:16px;}
+
+  @media (max-width:860px){
+    nav.primary{display:none; position:absolute; top:100%; left:0; right:0; background:var(--selva); flex-direction:column; padding:8px; border-bottom:1px solid rgba(255,255,255,0.1);}
+    nav.primary.open{display:flex;}
+    .menu-toggle{display:inline-block;}
+    .header-inner{flex-wrap:wrap;}
+  }
+
+  main{max-width:1160px; margin:0 auto; padding:0 24px;}
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:56px 0 40px;
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:36px; align-items:center;
+  }
+  .hero-eyebrow{font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold-dark); font-weight:600; margin:0 0 10px;}
+  .hero h1{font-family:var(--font-display); font-weight:600; font-size:44px; line-height:1.08; margin:0 0 16px; color:var(--selva);}
+  .hero p.lede{font-size:16px; color:var(--ink-soft); max-width:46ch; margin:0 0 22px;}
+  .hero-actions{display:flex; gap:12px; flex-wrap:wrap;}
+  .btn{display:inline-flex; align-items:center; gap:8px; font-weight:600; font-size:14px; padding:11px 20px; border-radius:8px; border:1px solid transparent;}
+  .btn-primary{background:var(--gold); color:#2A1B04;}
+  .btn-primary:hover{background:#B87C22;}
+  .btn-outline{background:transparent; border-color:var(--selva); color:var(--selva);}
+  .btn-outline:hover{background:var(--selva); color:#EFEAD8;}
+
+  .hero-ridge{background:var(--paper-2); border:1px solid var(--line); border-radius:14px; padding:18px;}
+  .hero-ridge svg{display:block; width:100%; height:auto;}
+  .ridge-caption{font-size:12px; color:var(--ink-soft); margin-top:10px;}
+
+  .stats{display:grid; grid-template-columns:repeat(4, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; margin:8px 0 52px;}
+  .stat{background:var(--paper-2); padding:18px 16px;}
+  .stat-num{font-family:var(--font-display); font-size:26px; font-weight:600; color:var(--selva);}
+  .stat-label{font-size:12.5px; color:var(--ink-soft); margin-top:4px;}
+
+  section{padding:0 0 56px; scroll-margin-top:90px;}
+  .section-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:18px; gap:12px; flex-wrap:wrap;}
+  .section-head h2{font-family:var(--font-display); font-size:26px; font-weight:600; color:var(--selva); margin:0;}
+  .section-lede{font-size:14px; color:var(--ink-soft); max-width:70ch; margin:-8px 0 20px;}
+
+  /* ---------- destination explorer ---------- */
+  .explorer-controls{display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:18px;}
+  .search-box{
+    flex:1; min-width:200px; display:flex; align-items:center; gap:8px;
+    background:var(--paper-2); border:1px solid var(--line); border-radius:8px; padding:9px 14px;
+  }
+  .search-box input{border:none; background:transparent; outline:none; font-size:14px; width:100%; color:var(--ink); font-family:var(--font-body);}
+  .chips{display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{
+    background:var(--paper-2); border:1px solid var(--line); border-radius:20px; padding:7px 14px; font-size:13px; font-weight:500; color:var(--ink-soft);
+  }
+  .chip[aria-pressed="true"]{background:var(--selva); color:#EFEAD8; border-color:var(--selva);}
+
+  .cards{display:grid; grid-template-columns:repeat(4, 1fr); gap:16px;}
+  .card{background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; display:flex; flex-direction:column;}
+  .card-photo{height:100px; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:13px; color:#fff; text-align:center; padding:8px;}
+  .card-body{padding:14px 15px 16px; display:flex; flex-direction:column; flex:1;}
+  .card-region{font-size:11px; text-transform:uppercase; letter-spacing:0.6px; color:var(--gold-dark); font-weight:600;}
+  .card h3{font-family:var(--font-display); font-size:17px; margin:6px 0 8px; color:var(--selva);}
+  .card p{font-size:13px; color:var(--ink-soft); margin:0 0 12px; flex:1;}
+  .card-footer{display:flex; justify-content:space-between; align-items:center; gap:8px;}
+  .card-link{font-size:12.5px; font-weight:600;}
+  .add-btn{
+    font-size:12px; font-weight:600; border:1px solid var(--caribe); color:var(--caribe-dark);
+    background:transparent; border-radius:6px; padding:6px 10px;
+  }
+  .add-btn[data-added="true"]{background:var(--caribe); color:#fff;}
+  .no-results{font-size:14px; color:var(--ink-soft); padding:24px; text-align:center; border:1px dashed var(--line); border-radius:var(--radius);}
+
+  /* ---------- practical info accordion ---------- */
+  .accordion{border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:var(--paper-2);}
+  .acc-item + .acc-item{border-top:1px solid var(--line);}
+  .acc-trigger{
+    width:100%; text-align:left; background:transparent; border:none; padding:14px 18px;
+    display:flex; justify-content:space-between; align-items:center; font-size:15px; font-weight:500; color:var(--selva);
+  }
+  .acc-trigger .chevron{transition:transform 0.2s ease; color:var(--gold-dark); font-size:13px;}
+  .acc-trigger[aria-expanded="true"] .chevron{transform:rotate(180deg);}
+  .acc-panel{max-height:0; overflow:hidden; transition:max-height 0.25s ease;}
+  .acc-panel-inner{padding:0 18px 16px; font-size:13.5px; color:var(--ink-soft);}
+
+  /* ---------- data / chart ---------- */
+  .chart-wrap{background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:20px;}
+  .chart-note{font-size:12px; color:var(--ink-soft); margin-top:10px;}
+  .bar{fill:var(--caribe);}
+  .bar-label{font-size:10px; fill:var(--ink-soft); font-family:var(--font-body);}
+
+  /* ---------- comparison ---------- */
+  .compare-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  .compare-col{border-radius:var(--radius); padding:18px; border:1px solid var(--line);}
+  .compare-col.before{background:#F2E7E2;}
+  .compare-col.after{background:var(--caribe-light);}
+  .compare-col h3{font-family:var(--font-display); font-size:16px; margin:0 0 12px;}
+  .compare-col.before h3{color:var(--danger);}
+  .compare-col.after h3{color:var(--caribe-dark);}
+  .tree{font-size:12.5px; font-family:var(--font-body); line-height:1.9;}
+  .tree .l1{font-weight:600;}
+  .tree .l2{padding-left:16px; color:var(--ink-soft);}
+  .tree .l3{padding-left:32px; color:var(--ink-soft);}
+  .tree .l4{padding-left:48px; color:var(--danger); font-style:italic;}
+  .compare-flags{list-style:none; margin:14px 0 0; padding:0; font-size:12.5px;}
+  .compare-flags li{display:flex; gap:6px; margin-bottom:6px;}
+  .flag-x{color:var(--danger); font-weight:700;}
+  .flag-ok{color:var(--caribe-dark); font-weight:700;}
+
+  /* ---------- trip planner (floating panel) ---------- */
+  .trip-panel{
+    position:fixed; bottom:0; right:20px; width:300px; max-width:calc(100vw - 40px);
+    background:var(--paper-2); border:1px solid var(--line); border-radius:12px 12px 0 0;
+    box-shadow:0 -4px 18px rgba(0,0,0,0.12); z-index:70;
+    transform:translateY(calc(100% - 46px)); transition:transform 0.25s ease;
+  }
+  .trip-panel.open{transform:translateY(0);}
+  .trip-panel-head{
+    display:flex; justify-content:space-between; align-items:center; padding:12px 16px;
+    background:var(--selva); color:#EFEAD8; border-radius:12px 12px 0 0; font-size:13.5px; font-weight:600;
+  }
+  .trip-panel-head button{background:transparent; border:none; color:#EFEAD8; font-size:14px;}
+  .trip-list{list-style:none; margin:0; padding:10px 14px; max-height:220px; overflow-y:auto;}
+  .trip-list li{display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:6px 0; border-bottom:1px solid var(--line);}
+  .trip-list button{background:transparent; border:none; color:var(--danger); font-size:12px; font-weight:600;}
+  .trip-empty{font-size:12.5px; color:var(--ink-soft); padding:14px 16px;}
+  .trip-actions{padding:10px 14px 16px; display:flex; gap:8px;}
+  .trip-actions button{flex:1; font-size:12.5px; padding:8px; border-radius:6px; border:1px solid var(--caribe); background:transparent; color:var(--caribe-dark); font-weight:600;}
+  .trip-actions button.primary{background:var(--gold); color:#2A1B04; border-color:var(--gold);}
+
+  footer.site{background:var(--selva); color:#B9C9C2; padding:30px 24px; font-size:13px;}
+  .footer-inner{max-width:1160px; margin:0 auto; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;}
+  .footer-inner a{color:#DCE7E2;}
+
+  .reveal{opacity:0; transform:translateY(14px); transition:opacity 0.5s ease, transform 0.5s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  @media (max-width:900px){
+    .cards{grid-template-columns:repeat(2,1fr);}
+    .compare-grid{grid-template-columns:1fr;}
+  }
+  @media (max-width:760px){
+    .hero{grid-template-columns:1fr;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .cards{grid-template-columns:1fr;}
+    .hero h1{font-size:32px;}
+    .trip-panel{right:10px; left:10px; width:auto;}
+  }
+</style>
+</head>
+<body>
+<a href="#main" class="skip">Saltar al contenido / Skip to content</a>
+
+<header class="site">
+  <div class="header-inner">
+    <div class="brand">
+      <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir menú">☰</button>
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <div class="brand-name">Colombia Travel Hub</div>
+        <div class="brand-sub" data-t="tag">Portal turístico</div>
+      </div>
+    </div>
+    <nav class="primary" id="primary-nav" aria-label="Navegación principal">
+      <button class="nav-item" data-nav="inicio" aria-current="true" data-t="nav_home">Inicio</button>
+      <button class="nav-item" data-nav="destinos" data-t="nav_destinations">Destinos</button>
+      <button class="nav-item" data-nav="practica" data-t="nav_practical">Info práctica</button>
+      <button class="nav-item" data-nav="cifras" data-t="nav_data">Cifras</button>
+      <button class="nav-item" data-nav="comparacion" data-t="nav_compare">Comparación</button>
+    </nav>
+    <div class="header-right">
+      <button class="trip-pill" id="trip-pill-btn"><span data-t="trip_label">Mi viaje</span> <span class="count" id="trip-count">0</span></button>
+      <div class="lang-toggle" role="group" aria-label="Selector de idioma / Language selector">
+        <button id="lang-es" aria-pressed="true">ES</button>
+        <button id="lang-en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div>
+      <p class="hero-eyebrow" data-t="hero_eyebrow">Ministerio de Comercio, Industria y Turismo</p>
+      <h1 data-t="hero_title">Colombia, de punta a punta</h1>
+      <p class="lede" data-t="hero_lede">Un solo lugar para planear tu viaje, entender el sector turístico y encontrar información de utilidad, en español o en inglés.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" data-nav-scroll="destinos" data-t="hero_cta1">Explorar destinos</button>
+        <button class="btn btn-outline" data-nav-scroll="practica" data-t="hero_cta2">Información para viajeros</button>
+      </div>
+    </div>
+    <div class="hero-ridge">
+      <svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Silueta de las tres cordilleras de los Andes colombianos">
+        <polyline points="0,140 40,90 70,120 110,55 150,110 190,40 230,100 270,70 320,130" fill="none" stroke="#C98A2C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <polyline points="0,150 50,115 90,140 130,95 170,135 210,80 250,125 290,105 320,145" fill="none" stroke="#146B77" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>
+        <polyline points="0,158 60,140 100,155 150,125 200,152 250,118 320,155" fill="none" stroke="#16302B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.55"/>
+      </svg>
+      <p class="ridge-caption" data-t="hero_ridge_caption">Las tres cordilleras: Occidental, Central y Oriental.</p>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">32</div><div class="stat-label" data-t="stat_departments">Departamentos</div></div>
+    <div class="stat"><div class="stat-num">9</div><div class="stat-label" data-t="stat_unesco">Sitios patrimonio UNESCO</div></div>
+    <div class="stat"><div class="stat-num">1.000+</div><div class="stat-label" data-t="stat_protected">Áreas protegidas</div></div>
+    <div class="stat"><div class="stat-num">2</div><div class="stat-label" data-t="stat_oceans">Costas oceánicas</div></div>
+  </div>
+
+  <section id="destinos" class="reveal">
+    <div class="section-head">
+      <h2 data-t="dest_title">Destinos destacados</h2>
+    </div>
+    <p class="section-lede" data-t="dest_lede">Filtra por región o busca por nombre. Cada destino tiene su propia ficha, sin categorías cruzadas ni menús anidados.</p>
+    <div class="explorer-controls">
+      <div class="search-box">
+        <span aria-hidden="true">⌕</span>
+        <input type="text" id="dest-search" data-t-placeholder="dest_search_ph" placeholder="Buscar destino...">
+      </div>
+      <div class="chips" id="region-chips" role="group" aria-label="Filtrar por región"></div>
+    </div>
+    <div class="cards" id="dest-cards"></div>
+    <p class="no-results" id="no-results" style="display:none;" data-t="dest_noresults">No encontramos destinos con esos filtros. Prueba con otra región o término de búsqueda.</p>
+  </section>
+
+  <section id="practica" class="reveal">
+    <div class="section-head"><h2 data-t="prac_title">Información práctica</h2></div>
+    <div class="accordion" id="accordion"></div>
+  </section>
+
+  <section id="cifras" class="reveal">
+    <div class="section-head"><h2 data-t="cifras_title">Cifras del sector</h2></div>
+    <p class="section-lede" data-t="cifras_lede">Un solo bloque de datos, sin submenús por indicador. Los reportes detallados se abren desde aquí, no desde el menú principal.</p>
+    <div class="chart-wrap">
+      <svg id="chart-svg" viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Visitantes no residentes por mes"></svg>
+      <p class="chart-note" data-t="chart_note">Datos ilustrativos con fines de demostración, no corresponden a cifras oficiales.</p>
+    </div>
+  </section>
+
+  <section id="comparacion" class="reveal">
+    <div class="section-head"><h2 data-t="compare_title">Antes / después</h2></div>
+    <p class="section-lede" data-t="compare_lede">Comparación entre la arquitectura del sitio original y la de este prototipo.</p>
+    <div class="compare-grid">
+      <div class="compare-col before">
+        <h3 data-t="compare_before_h">Sitio original</h3>
+        <div class="tree">
+          <div class="l1">Sectorial</div>
+          <div class="l2">Indicadores Macroeconómicas</div>
+          <div class="l3">Flujo de Turistas y Pasajeros</div>
+          <div class="l4">Visitantes no residentes</div>
+        </div>
+        <ul class="compare-flags">
+          <li><span class="flag-x">✕</span><span data-t="compare_before_1">Menús de hasta 4 niveles de profundidad</span></li>
+          <li><span class="flag-x">✕</span><span data-t="compare_before_2">Sin versión en inglés</span></li>
+          <li><span class="flag-x">✕</span><span data-t="compare_before_3">Enlace "Turista" apunta a la página de "Empresario"</span></li>
+          <li><span class="flag-x">✕</span><span data-t="compare_before_4">Banners sin texto o con texto inconsistente</span></li>
+        </ul>
+      </div>
+      <div class="compare-col after">
+        <h3 data-t="compare_after_h">Este prototipo</h3>
+        <div class="tree">
+          <div class="l1" data-t="compare_after_l1">Cifras</div>
+          <div class="l2" data-t="compare_after_l2">Un solo nivel de navegación visible</div>
+        </div>
+        <ul class="compare-flags">
+          <li><span class="flag-ok">✓</span><span data-t="compare_after_1">Máximo 2 niveles de navegación</span></li>
+          <li><span class="flag-ok">✓</span><span data-t="compare_after_2">Selector ES / EN funcional en todo el contenido</span></li>
+          <li><span class="flag-ok">✓</span><span data-t="compare_after_3">Cada enlace lleva al contenido que anuncia</span></li>
+          <li><span class="flag-ok">✓</span><span data-t="compare_after_4">Textos revisados, sin campos vacíos</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="trip-panel" id="trip-panel">
+  <div class="trip-panel-head">
+    <span><span data-t="trip_panel_title">Mi viaje</span> (<span id="trip-panel-count">0</span>)</span>
+    <button id="trip-panel-toggle" aria-label="Expandir o contraer">▲</button>
+  </div>
+  <ul class="trip-list" id="trip-list"></ul>
+  <p class="trip-empty" id="trip-empty" data-t="trip_empty">Aún no has agregado destinos. Usa "Agregar" en cualquier ficha.</p>
+  <div class="trip-actions">
+    <button id="trip-clear" data-t="trip_clear">Vaciar</button>
+    <button class="primary" id="trip-download" data-t="trip_download">Descargar lista</button>
+  </div>
+</div>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <div data-t="footer_org">Ministerio de Comercio, Industria y Turismo — Prototipo educativo</div>
+      <div style="margin-top:4px;" data-t="footer_note">No es un sitio oficial del Gobierno de Colombia.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const destinations = [
+  {id:"cartagena", region:"caribe", color:"#146B77",
+    es:{name:"Cartagena de Indias", desc:"Centro histórico amurallado, patrimonio de la humanidad y puerta al mar Caribe."},
+    en:{name:"Cartagena de Indias", desc:"Walled historic center, world heritage site and gateway to the Caribbean sea."}},
+  {id:"tayrona", region:"caribe", color:"#0C4750",
+    es:{name:"Parque Tayrona", desc:"Playas entre selva y montaña, en el territorio ancestral de los pueblos indígenas de la Sierra Nevada."},
+    en:{name:"Tayrona park", desc:"Beaches between jungle and mountains, on ancestral land of the Sierra Nevada indigenous peoples."}},
+  {id:"cafetero", region:"andes", color:"#7A5215",
+    es:{name:"Eje Cafetero", desc:"Paisaje cultural cafetero, fincas y pueblos entre montañas verdes."},
+    en:{name:"Coffee region", desc:"Coffee cultural landscape, farms and towns among green mountains."}},
+  {id:"bogota", region:"andes", color:"#16302B",
+    es:{name:"Bogotá", desc:"Capital andina con museos, gastronomía y un centro histórico en La Candelaria."},
+    en:{name:"Bogotá", desc:"Andean capital with museums, food scenes and the historic La Candelaria district."}},
+  {id:"amazonia", region:"amazonia", color:"#1F4038",
+    es:{name:"Selva amazónica", desc:"Biodiversidad, comunidades indígenas y turismo de naturaleza responsable."},
+    en:{name:"Amazon rainforest", desc:"Biodiversity, indigenous communities and responsible nature tourism."}},
+  {id:"caño-cristales", region:"llanos", color:"#C98A2C",
+    es:{name:"Caño Cristales", desc:"El 'río de los cinco colores', en la Serranía de la Macarena."},
+    en:{name:"Caño Cristales", desc:"The 'river of five colors', in the Macarena mountain range."}},
+  {id:"desierto-tatacoa", region:"andes", color:"#9A5B22",
+    es:{name:"Desierto de la Tatacoa", desc:"Paisaje árido y uno de los mejores puntos del país para observación de estrellas."},
+    en:{name:"Tatacoa desert", desc:"Arid landscape and one of the country's best spots for stargazing."}},
+  {id:"san-andres", region:"caribe", color:"#146B77",
+    es:{name:"San Andrés", desc:"Isla del mar de los siete colores, con arrecifes de coral protegidos."},
+    en:{name:"San Andrés", desc:"Island in the sea of seven colors, with protected coral reefs."}}
+];
+
+const regions = [
+  {id:"todas", es:"Todas", en:"All"},
+  {id:"caribe", es:"Caribe", en:"Caribbean"},
+  {id:"andes", es:"Andes", en:"Andes"},
+  {id:"amazonia", es:"Amazonía", en:"Amazon"},
+  {id:"llanos", es:"Llanos", en:"Plains"}
+];
+
+const chartData = [
+  {m_es:"Ene", m_en:"Jan", v:58}, {m_es:"Feb", m_en:"Feb", v:52}, {m_es:"Mar", m_en:"Mar", v:61},
+  {m_es:"Abr", m_en:"Apr", v:49}, {m_es:"May", m_en:"May", v:55}, {m_es:"Jun", m_en:"Jun", v:70},
+  {m_es:"Jul", m_en:"Jul", v:86}, {m_es:"Ago", m_en:"Aug", v:79}, {m_es:"Sep", m_en:"Sep", v:64},
+  {m_es:"Oct", m_en:"Oct", v:58}, {m_es:"Nov", m_en:"Nov", v:62}, {m_es:"Dic", m_en:"Dic", v:91}
+];
+
+const accordionData = [
+  {id:"visas", es_h:"Visas y entrada", es_p:"Requisitos de entrada según nacionalidad y duración de la estadía. La mayoría de visitantes de la región y Europa occidental no requieren visa para estadías cortas.",
+   en_h:"Visas and entry", en_p:"Entry requirements vary by nationality and length of stay. Most visitors from the region and Western Europe do not need a visa for short stays."},
+  {id:"moneda", es_h:"Moneda", es_p:"Peso colombiano (COP). Las tarjetas son aceptadas en la mayoría de ciudades; en zonas rurales conviene llevar efectivo.",
+   en_h:"Currency", en_p:"Colombian peso (COP). Cards are accepted in most cities; cash is recommended in rural areas."},
+  {id:"seguridad", es_h:"Seguridad y salud", es_p:"Recomendaciones de viaje y contactos de emergencia por región. Se sugiere seguro de viaje y vacunación contra fiebre amarilla para zonas de selva.",
+   en_h:"Safety and health", en_p:"Travel advisories and regional emergency contacts. Travel insurance and yellow fever vaccination are recommended for jungle areas."},
+  {id:"responsable", es_h:"Turismo responsable", es_p:"Buenas prácticas para viajar con respeto por comunidades y naturaleza, incluyendo territorios indígenas y áreas protegidas.",
+   en_h:"Responsible tourism", en_p:"Good practices for traveling respectfully with communities and nature, including indigenous territories and protected areas."}
+];
+
+const translations = {
+  es: {
+    tag:"Portal turístico",
+    nav_home:"Inicio", nav_destinations:"Destinos", nav_practical:"Info práctica", nav_data:"Cifras", nav_compare:"Comparación",
+    trip_label:"Mi viaje", trip_panel_title:"Mi viaje",
+    hero_eyebrow:"Ministerio de Comercio, Industria y Turismo",
+    hero_title:"Colombia, de punta a punta",
+    hero_lede:"Un solo lugar para planear tu viaje, entender el sector turístico y encontrar información de utilidad, en español o en inglés.",
+    hero_cta1:"Explorar destinos", hero_cta2:"Información para viajeros",
+    hero_ridge_caption:"Las tres cordilleras: Occidental, Central y Oriental.",
+    stat_departments:"Departamentos", stat_unesco:"Sitios patrimonio UNESCO", stat_protected:"Áreas protegidas", stat_oceans:"Costas oceánicas",
+    dest_title:"Destinos destacados",
+    dest_lede:"Filtra por región o busca por nombre. Cada destino tiene su propia ficha, sin categorías cruzadas ni menús anidados.",
+    dest_search_ph:"Buscar destino...",
+    dest_noresults:"No encontramos destinos con esos filtros. Prueba con otra región o término de búsqueda.",
+    dest_more:"Más información →", dest_add:"Agregar", dest_added:"Agregado ✓",
+    prac_title:"Información práctica",
+    cifras_title:"Cifras del sector",
+    cifras_lede:"Un solo bloque de datos, sin submenús por indicador. Los reportes detallados se abren desde aquí, no desde el menú principal.",
+    chart_title:"Visitantes no residentes por mes",
+    chart_note:"Datos ilustrativos con fines de demostración, no corresponden a cifras oficiales.",
+    compare_title:"Antes / después",
+    compare_lede:"Comparación entre la arquitectura del sitio original y la de este prototipo.",
+    compare_before_h:"Sitio original", compare_after_h:"Este prototipo",
+    compare_after_l1:"Cifras", compare_after_l2:"Un solo nivel de navegación visible",
+    compare_before_1:"Menús de hasta 4 niveles de profundidad",
+    compare_before_2:"Sin versión en inglés",
+    compare_before_3:"Enlace \"Turista\" apunta a la página de \"Empresario\"",
+    compare_before_4:"Banners sin texto o con texto inconsistente",
+    compare_after_1:"Máximo 2 niveles de navegación",
+    compare_after_2:"Selector ES / EN funcional en todo el contenido",
+    compare_after_3:"Cada enlace lleva al contenido que anuncia",
+    compare_after_4:"Textos revisados, sin campos vacíos",
+    trip_empty:"Aún no has agregado destinos. Usa \"Agregar\" en cualquier ficha.",
+    trip_clear:"Vaciar", trip_download:"Descargar lista",
+    footer_org:"Ministerio de Comercio, Industria y Turismo — Prototipo educativo",
+    footer_note:"No es un sitio oficial del Gobierno de Colombia."
+  },
+  en: {
+    tag:"Tourism portal",
+    nav_home:"Home", nav_destinations:"Destinations", nav_practical:"Practical info", nav_data:"Data", nav_compare:"Comparison",
+    trip_label:"My trip", trip_panel_title:"My trip",
+    hero_eyebrow:"Ministry of Trade, Industry and Tourism",
+    hero_title:"Colombia, coast to coast",
+    hero_lede:"One place to plan your trip, understand the tourism sector, and find useful information, in Spanish or English.",
+    hero_cta1:"Explore destinations", hero_cta2:"Traveler information",
+    hero_ridge_caption:"The three mountain ranges: Western, Central and Eastern.",
+    stat_departments:"Departments", stat_unesco:"UNESCO heritage sites", stat_protected:"Protected areas", stat_oceans:"Ocean coastlines",
+    dest_title:"Featured destinations",
+    dest_lede:"Filter by region or search by name. Each destination has its own page, with no crossed categories or nested menus.",
+    dest_search_ph:"Search destinations...",
+    dest_noresults:"No destinations match those filters. Try a different region or search term.",
+    dest_more:"Learn more →", dest_add:"Add", dest_added:"Added ✓",
+    prac_title:"Practical information",
+    cifras_title:"Sector data",
+    cifras_lede:"A single data block, with no submenus per indicator. Detailed reports open from here, not from the main menu.",
+    chart_title:"Non-resident visitors by month",
+    chart_note:"Sample data for demonstration purposes only, not official figures.",
+    compare_title:"Before / after",
+    compare_lede:"A comparison between the original site's architecture and this prototype's.",
+    compare_before_h:"Original site", compare_after_h:"This prototype",
+    compare_after_l1:"Data", compare_after_l2:"A single visible navigation level",
+    compare_before_1:"Menus up to 4 levels deep",
+    compare_before_2:"No English version",
+    compare_before_3:"The \"Tourist\" link points to the \"Business\" page",
+    compare_before_4:"Banners with missing or inconsistent text",
+    compare_after_1:"Maximum 2 navigation levels",
+    compare_after_2:"Working ES / EN switch across all content",
+    compare_after_3:"Every link leads to the content it announces",
+    compare_after_4:"Reviewed text, no empty fields",
+    trip_empty:"You haven't added any destinations yet. Use \"Add\" on any card.",
+    trip_clear:"Clear", trip_download:"Download list",
+    footer_org:"Ministry of Trade, Industry and Tourism — Educational prototype",
+    footer_note:"This is not an official Colombian government site."
+  }
+};
+
+let currentLang = "es";
+let activeRegion = "todas";
+let searchTerm = "";
+let tripItems = [];
+let openAccItem = "visas";
+
+function t(key){ return translations[currentLang][key] !== undefined ? translations[currentLang][key] : key; }
+
+function renderRegionChips(){
+  const wrap = document.getElementById("region-chips");
+  wrap.innerHTML = "";
+  regions.forEach(r => {
+    const btn = document.createElement("button");
+    btn.className = "chip";
+    btn.setAttribute("aria-pressed", String(r.id === activeRegion));
+    btn.textContent = r[currentLang];
+    btn.addEventListener("click", () => { activeRegion = r.id; renderRegionChips(); renderDestinations(); });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderDestinations(){
+  const grid = document.getElementById("dest-cards");
+  const noResults = document.getElementById("no-results");
+  grid.innerHTML = "";
+  const term = searchTerm.trim().toLowerCase();
+  const filtered = destinations.filter(d => {
+    const matchesRegion = activeRegion === "todas" || d.region === activeRegion;
+    const matchesSearch = !term || d[currentLang].name.toLowerCase().includes(term);
+    return matchesRegion && matchesSearch;
+  });
+  noResults.style.display = filtered.length ? "none" : "block";
+  filtered.forEach(d => {
+    const card = document.createElement("article");
+    card.className = "card";
+    const isAdded = tripItems.includes(d.id);
+    const regionLabel = regions.find(r => r.id === d.region)[currentLang];
+    card.innerHTML = `
+      <div class="card-photo" style="background:${d.color};">${d[currentLang].name}</div>
+      <div class="card-body">
+        <div class="card-region">${regionLabel}</div>
+        <h3>${d[currentLang].name}</h3>
+        <p>${d[currentLang].desc}</p>
+        <div class="card-footer">
+          <a href="#" class="card-link">${t("dest_more")}</a>
+          <button class="add-btn" data-added="${isAdded}" data-id="${d.id}">${isAdded ? t("dest_added") : t("dest_add")}</button>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+  grid.querySelectorAll(".add-btn").forEach(btn => {
+    btn.addEventListener("click", () => toggleTripItem(btn.dataset.id));
+  });
+}
+
+function toggleTripItem(id){
+  const idx = tripItems.indexOf(id);
+  if(idx === -1){ tripItems.push(id); } else { tripItems.splice(idx, 1); }
+  renderDestinations();
+  renderTripPanel();
+}
+
+function renderTripPanel(){
+  const list = document.getElementById("trip-list");
+  const empty = document.getElementById("trip-empty");
+  const count = tripItems.length;
+  document.getElementById("trip-count").textContent = String(count);
+  document.getElementById("trip-panel-count").textContent = String(count);
+  list.innerHTML = "";
+  empty.style.display = count ? "none" : "block";
+  tripItems.forEach(id => {
+    const d = destinations.find(x => x.id === id);
+    if(!d) return;
+    const li = document.createElement("li");
+    li.innerHTML = `<span>${d[currentLang].name}</span>`;
+    const removeBtn = document.createElement("button");
+    removeBtn.textContent = "✕";
+    removeBtn.addEventListener("click", () => toggleTripItem(id));
+    li.appendChild(removeBtn);
+    list.appendChild(li);
+  });
+}
+
+function renderAccordion(){
+  const wrap = document.getElementById("accordion");
+  wrap.innerHTML = "";
+  accordionData.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "acc-item";
+    const isOpen = openAccItem === item.id;
+    div.innerHTML = `
+      <button class="acc-trigger" aria-expanded="${isOpen}" data-id="${item.id}">
+        <span>${currentLang === "es" ? item.es_h : item.en_h}</span>
+        <span class="chevron" aria-hidden="true">⌄</span>
+      </button>
+      <div class="acc-panel" style="max-height:${isOpen ? "160px" : "0"};">
+        <div class="acc-panel-inner">${currentLang === "es" ? item.es_p : item.en_p}</div>
+      </div>`;
+    wrap.appendChild(div);
+  });
+  wrap.querySelectorAll(".acc-trigger").forEach(btn => {
+    btn.addEventListener("click", () => {
+      openAccItem = openAccItem === btn.dataset.id ? null : btn.dataset.id;
+      renderAccordion();
+    });
+  });
+}
+
+function renderChart(){
+  const svg = document.getElementById("chart-svg");
+  const w = 640, h = 220, padBottom = 30, padTop = 10, barGap = 8;
+  const max = Math.max(...chartData.map(d => d.v));
+  const barWidth = (w / chartData.length) - barGap;
+  let content = "";
+  chartData.forEach((d, i) => {
+    const barH = ((h - padBottom - padTop) * d.v) / max;
+    const x = i * (barWidth + barGap) + barGap / 2;
+    const y = h - padBottom - barH;
+    content += `<rect class="bar" x="${x}" y="${y}" width="${barWidth}" height="${barH}" rx="3"></rect>`;
+    content += `<text class="bar-label" x="${x + barWidth/2}" y="${h - 12}" text-anchor="middle">${currentLang === "es" ? d.m_es : d.m_en}</text>`;
+  });
+  svg.innerHTML = content;
+  svg.setAttribute("aria-label", t("chart_title"));
+}
+
+function applyLang(lang){
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(el => {
+    const key = el.getAttribute("data-t");
+    if(translations[lang][key] !== undefined){ el.textContent = translations[lang][key]; }
+  });
+  document.querySelectorAll("[data-t-placeholder]").forEach(el => {
+    const key = el.getAttribute("data-t-placeholder");
+    if(translations[lang][key] !== undefined){ el.placeholder = translations[lang][key]; }
+  });
+  document.getElementById("lang-es").setAttribute("aria-pressed", String(lang === "es"));
+  document.getElementById("lang-en").setAttribute("aria-pressed", String(lang === "en"));
+  renderRegionChips();
+  renderDestinations();
+  renderTripPanel();
+  renderAccordion();
+  renderChart();
+}
+
+document.getElementById("lang-es").addEventListener("click", () => applyLang("es"));
+document.getElementById("lang-en").addEventListener("click", () => applyLang("en"));
+
+document.querySelectorAll(".nav-item").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item").forEach(b => b.setAttribute("aria-current","false"));
+    btn.setAttribute("aria-current","true");
+    const target = document.getElementById(btn.dataset.nav);
+    if(target){ target.scrollIntoView({behavior:"smooth", block:"start"}); }
+    else { window.scrollTo({top:0, behavior:"smooth"}); }
+    document.getElementById("primary-nav").classList.remove("open");
+    document.getElementById("menu-toggle").setAttribute("aria-expanded","false");
+  });
+});
+
+document.querySelectorAll("[data-nav-scroll]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const target = document.getElementById(btn.dataset.navScroll);
+    if(target){ target.scrollIntoView({behavior:"smooth", block:"start"}); }
+  });
+});
+
+document.getElementById("menu-toggle").addEventListener("click", () => {
+  const nav = document.getElementById("primary-nav");
+  const isOpen = nav.classList.toggle("open");
+  document.getElementById("menu-toggle").setAttribute("aria-expanded", String(isOpen));
+});
+
+document.getElementById("dest-search").addEventListener("input", (e) => {
+  searchTerm = e.target.value;
+  renderDestinations();
+});
+
+document.getElementById("trip-pill-btn").addEventListener("click", () => {
+  document.getElementById("trip-panel").classList.toggle("open");
+});
+document.getElementById("trip-panel-toggle").addEventListener("click", () => {
+  document.getElementById("trip-panel").classList.toggle("open");
+});
+
+document.getElementById("trip-clear").addEventListener("click", () => {
+  tripItems = [];
+  renderDestinations();
+  renderTripPanel();
+});
+
+document.getElementById("trip-download").addEventListener("click", () => {
+  if(!tripItems.length) return;
+  const lines = tripItems.map(id => {
+    const d = destinations.find(x => x.id === id);
+    return d ? `- ${d[currentLang].name}` : "";
+  });
+  const header = currentLang === "es" ? "Mi viaje por Colombia\n\n" : "My trip through Colombia\n\n";
+  const blob = new Blob([header + lines.join("\n")], {type:"text/plain"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "mi-viaje-colombia.txt";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){ entry.target.classList.add("in"); revealObserver.unobserve(entry.target); }
+  });
+}, {threshold:0.12});
+document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
+
+applyLang("es");
+</script>
+</body>
+</html>
